@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sugar & Sweetener Metabolism Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbars for clean UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <span class="material-icons text-amber-400 text-3xl">biotech</span>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-amber-400 via-rose-400 to-indigo-400 bg-clip-text text-transparent">Metabolic Investigator</h1>
+                <p class="text-xs text-slate-400">First-Principles Biological Simulator: Sugar vs. Substitutes</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-slate-950 px-3 py-1.5 rounded-full border border-slate-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-slate-400 font-medium">Detective Mode: ACTIVE</span>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
+        
+        <!-- Left Panel: Control Station & Detective Log -->
+        <div class="lg:col-span-4 flex flex-col gap-6 h-full">
+            
+            <!-- Food Injector Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-4 flex items-center gap-2">
+                    <span class="material-icons text-sm">restaurant</span> 1. Select Food/Drink Dose
+                </h2>
+                <div class="grid grid-cols-1 gap-3">
+                    
+                    <!-- Option 1: Fiber-Rich Apple -->
+                    <button id="btn-apple" onclick="injectFood('apple')" class="relative flex items-center gap-4 p-4 rounded-xl border border-emerald-800/40 bg-emerald-950/20 hover:bg-emerald-950/40 transition-all text-left group">
+                        <div class="w-12 h-12 rounded-full bg-emerald-900/40 flex items-center justify-center text-2xl text-emerald-400 group-hover:scale-110 transition-transform">🍎</div>
+                        <div class="flex-1">
+                            <div class="font-bold text-sm text-emerald-400">Whole Apple</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Slow release of glucose (wrapped in natural fiber matrix).</div>
+                        </div>
+                        <span class="material-icons text-slate-600 group-hover:text-emerald-400 transition-colors">play_circle</span>
+                    </button>
+
+                    <!-- Option 2: Liquid Soda -->
+                    <button id="btn-soda" onclick="injectFood('soda')" class="relative flex items-center gap-4 p-4 rounded-xl border border-rose-800/40 bg-rose-950/20 hover:bg-rose-950/40 transition-all text-left group">
+                        <div class="w-12 h-12 rounded-full bg-rose-900/40 flex items-center justify-center text-2xl text-rose-400 group-hover:scale-110 transition-transform">🥤</div>
+                        <div class="flex-1">
+                            <div class="font-bold text-sm text-rose-400">Sugary Soda (Tidal Wave)</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Extremely high free glucose & fructose, zero fiber.</div>
+                        </div>
+                        <span class="material-icons text-slate-600 group-hover:text-rose-400 transition-colors">play_circle</span>
+                    </button>
+
+                    <!-- Option 3: Diet Soda -->
+                    <button id="btn-diet" onclick="injectFood('diet')" class="relative flex items-center gap-4 p-4 rounded-xl border border-indigo-800/40 bg-indigo-950/20 hover:bg-indigo-950/40 transition-all text-left group">
+                        <div class="w-12 h-12 rounded-full bg-indigo-900/40 flex items-center justify-center text-2xl text-indigo-400 group-hover:scale-110 transition-transform">🥤🍹</div>
+                        <div class="flex-1">
+                            <div class="font-bold text-sm text-indigo-400">Diet Soda (Artificial)</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Sweet taste triggers brain, but has 0 real calories.</div>
+                        </div>
+                        <span class="material-icons text-slate-600 group-hover:text-indigo-400 transition-colors">play_circle</span>
+                    </button>
+                </div>
+
+                <!-- Simulation speed & manual controls -->
+                <div class="mt-5 pt-5 border-t border-slate-800 flex flex-col gap-4">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Chronic Exposure Level</span>
+                        <span id="exposure-val" class="text-rose-400 font-bold">Low (Normal)</span>
+                    </div>
+                    <input type="range" id="exposure-slider" min="0" max="3" step="1" value="0" oninput="changeExposure(this.value)" class="w-full accent-rose-500 bg-slate-950 h-2 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-slate-500 -mt-2">
+                        <span>Normal</span>
+                        <span>Daily Soda</span>
+                        <span>High Sugar</span>
+                        <span>Saturated</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Organ Complaint Panel -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex-1 flex flex-col shadow-xl min-h-[250px]">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-rose-400 mb-3 flex items-center gap-2">
+                    <span class="material-icons text-sm">notifications_active</span> Organ Complaints (Real-Time Distress)
+                </h2>
+                <div id="log-box" class="flex-1 overflow-y-auto bg-slate-950/80 border border-slate-800/60 rounded-xl p-3.5 space-y-2.5 text-xs text-slate-300 mono-font">
+                    <!-- Dynamic logs enter here -->
+                    <div class="text-slate-500">System booted. Standing by for food ingestion...</div>
+                </div>
+                <div class="mt-3 flex justify-between items-center text-xs text-slate-400">
+                    <span>Click on options above to run experiments.</span>
+                    <button onclick="clearLogs()" class="text-amber-400 hover:underline flex items-center gap-1"><span class="material-icons text-xs">clear_all</span> Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Core Interactive Canvas Simulation -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+            
+            <!-- The Biology Canvas Viewport -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-2xl relative">
+                
+                <!-- Legend Bar -->
+                <div class="bg-slate-950/80 border-b border-slate-800 px-4 py-2 flex flex-wrap gap-4 text-[11px] justify-between items-center">
+                    <span class="text-slate-400 font-bold uppercase tracking-widest text-[9px]">Molecular Legend:</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block"></span>
+                        <span>Glucose</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span>
+                        <span>Fructose</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                        <span>Insulin (Keys)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+                        <span>Fiber</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-300 inline-block border border-dashed border-sky-400"></span>
+                        <span>Sweetener (Fake)</span>
+                    </div>
+                </div>
+
+                <!-- Simulation Canvas Container -->
+                <div class="relative w-full aspect-[4/3] min-h-[350px] bg-slate-950/50">
+                    <canvas id="metabolic-canvas" class="w-full h-full block"></canvas>
+                    
+                    <!-- Absolute Overlays: Quick Status HUDs -->
+                    <div class="absolute top-4 left-4 flex flex-col gap-2">
+                        <div class="bg-slate-900/90 backdrop-blur border border-slate-800 p-3 rounded-xl shadow-lg flex flex-col min-w-[150px]">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Pancreas Activity</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span id="pancreas-status-bullet" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span id="pancreas-status-text" class="text-xs font-bold text-slate-200">Idle</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                                <div id="pancreas-bar" class="bg-amber-400 h-full w-0 transition-all duration-300"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="absolute top-4 right-4 flex flex-col gap-2">
+                        <div class="bg-slate-900/90 backdrop-blur border border-slate-800 p-3 rounded-xl shadow-lg flex flex-col min-w-[150px]">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Liver Fat Accumulation</span>
+                            <div class="flex items-center justify-between mt-1">
+                                <span id="fat-accumulation-text" class="text-xs font-bold text-slate-200">0.00%</span>
+                                <span class="material-icons text-amber-500 text-sm">local_fire_department</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                                <div id="fat-accumulation-bar" class="bg-rose-500 h-full w-0 transition-all duration-300"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Overlay for "Locked Cells" visual notification -->
+                    <div id="locked-alert" class="hidden absolute inset-0 bg-rose-950/20 backdrop-blur-[1px] border-2 border-rose-500/30 flex items-center justify-center p-6 transition-all duration-300">
+                        <div class="bg-slate-900 border border-rose-500/50 p-6 rounded-2xl max-w-sm text-center shadow-2xl flex flex-col items-center gap-3">
+                            <span class="material-icons text-rose-500 text-4xl animate-bounce">lock</span>
+                            <h3 class="text-rose-400 font-extrabold text-sm uppercase tracking-wider">Cells Have Changed Their Locks!</h3>
+                            <p class="text-xs text-slate-300">Continuous high insulin has forced the cells to shut down their receptors. Glucose is now permanently stranded in the bloodstream, driving up sugar levels.</p>
+                            <button onclick="dismissLockAlert()" class="mt-2 text-xs bg-rose-500 hover:bg-rose-600 text-white font-bold py-1.5 px-4 rounded-full transition-colors">Acknowledge Breakdown</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Info Panel -->
+                <div class="bg-slate-900 border-t border-slate-800 p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Blood sugar curve</div>
+                        <div id="blood-sugar-display" class="text-xl font-black text-blue-400 mt-1">Normal (85 mg/dL)</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="blood-sugar-trend">Optimal energy state</div>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Cell Receptor Lock Health</div>
+                        <div id="lock-health-display" class="text-xl font-black text-emerald-400 mt-1">100% Responsive</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="lock-health-trend">Insulin matches locks easily</div>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Brain Dopamine Feedback</div>
+                        <div id="dopamine-display" class="text-xl font-black text-purple-400 mt-1">Steady State</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="dopamine-trend">No excessive reward cycles</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deep Investigative Log Explaining User Questions -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <h2 class="text-base font-bold bg-gradient-to-r from-amber-400 to-rose-400 bg-clip-text text-transparent flex items-center gap-2">
+                    <span class="material-icons text-base">psychology</span> Detective Report: Deep Probe of Your Questions
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300">
+                    
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-amber-500 pl-3">
+                            <h3 class="font-bold text-amber-400 text-xs uppercase tracking-wider">Q1. Why don't people immediately feel the damage of the "Tidal Wave"?</h3>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Because our internal organs operate in **silence**. The liver, for example, has almost no sensory pain receptors on its interior tissue. You cannot "feel" fat depositing in your liver or cells resisting insulin in real time. By the time you feel physical pain (e.g., severe nerve pain, vision loss, or cardiovascular distress), the system has already been compromised for years. 
+                            </p>
+                        </div>
+                        <div class="border-l-2 border-rose-500 pl-3">
+                            <h3 class="font-bold text-rose-400 text-xs uppercase tracking-wider">Q2. Do the surrounding organs "complain" about visceral fat?</h3>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Absolutely. Visceral fat isn't just inert energy; it acts as a **hyperactive, toxic gland**. It wraps around your heart and intestines, secreting inflammatory chemicals called *cytokines* straight into your bloodstream. This fat literally squeezes the blood vessels, forcing your heart to pump much harder (high blood pressure) and constantly bathing your organs in low-grade inflammation.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-sky-500 pl-3">
+                            <h3 class="font-bold text-sky-400 text-xs uppercase tracking-wider">Q3. Why do the cells "change their locks"?</h3>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                This is a basic **survival adaptation**. High glucose inside a cell's internal mitochondria is highly toxic—it creates massive oxidative stress (free radicals) that tears up cellular DNA. When your bloodstream is continuously flooded with sugar and insulin, the cell shuts down its doors to prevent toxic overload. The cell literally pulls its insulin receptors inside its membrane (down-regulation), "changing the locks" so it can ignore the insulin keys knocking outside.
+                            </p>
+                        </div>
+                        <div class="border-l-2 border-purple-500 pl-3">
+                            <h3 class="font-bold text-purple-400 text-xs uppercase tracking-wider">Q4. Is Fatty Liver Disease the liver's cry of exhaustion?</h3>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Precisely. Fructose cannot be burned directly by your muscles; only the liver can process it. When you drink liquid fructose, the liver is flooded all at once. Overwhelmed, it has to convert it to fat (*de novo lipogenesis*). But because it's being hammered constantly, it cannot ship the fat out fast enough, so it has to pack the fat inside its own functional cells, destroying its own ability to filter waste.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Setup Canvas
+        const canvas = document.getElementById('metabolic-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Simulation Global State
+        let state = {
+            sugarLevel: 85, // mg/dL
+            targetSugarLevel: 85,
+            insulinLevel: 0,
+            targetInsulinLevel: 0,
+            lockHealth: 100, // 0 to 100
+            visceralFat: 0,  // percentage representation
+            liverStress: 0,
+            dopamineLevel: 0,
+            exposureSetting: 0, // 0: Normal, 1: Daily Soda, 2: High Sugar, 3: Saturated
+            activeInject: null,
+            ticksSinceInject: 0,
+            particles: []
+        };
+
+        // UI Components
+        const logBox = document.getElementById('log-box');
+        const lockAlert = document.getElementById('locked-alert');
+
+        // Particle Class definition for molecules
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type; // 'glucose', 'fructose', 'insulin', 'fiber', 'sweetener'
+                this.speedX = (Math.random() - 0.5) * 2;
+                this.speedY = (Math.random() - 0.5) * 2;
+                this.size = type === 'fiber' ? 5 : 4;
+                this.life = 250 + Math.random() * 150; // frames
+                this.target = null;
+                this.angle = Math.random() * Math.PI * 2;
+            }
+
+            update(width, height) {
+                // If it has a target organ/sink, gravitate towards it
+                if (this.target) {
+                    const dx = this.target.x - this.x;
+                    const dy = this.target.y - this.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > 5) {
+                        this.speedX += (dx / dist) * 0.15;
+                        this.speedY += (dy / dist) * 0.15;
+                        // Clamp speed
+                        const speed = Math.hypot(this.speedX, this.speedY);
+                        if (speed > 3) {
+                            this.speedX = (this.speedX / speed) * 3;
+                            this.speedY = (this.speedY / speed) * 3;
+                        }
+                    } else {
+                        this.life = 0; // consumed
+                    }
+                } else {
+                    // Random Brownian-style motion
+                    this.speedX += (Math.random() - 0.5) * 0.2;
+                    this.speedY += (Math.random() - 0.5) * 0.2;
+                    // Clamp
+                    const speed = Math.hypot(this.speedX, this.speedY);
+                    if (speed > 1.5) {
+                        this.speedX = (this.speedX / speed) * 1.5;
+                        this.speedY = (this.speedY / speed) * 1.5;
+                    }
+                }
+
+                // If fiber is present, slow down glucose/fructose near them (trapping effect)
+                if (this.type === 'glucose' || this.type === 'fructose') {
+                    state.particles.forEach(p => {
+                        if (p.type === 'fiber') {
+                            const d = Math.hypot(p.x - this.x, p.y - this.y);
+                            if (d < 30) {
+                                this.speedX *= 0.5;
+                                this.speedY *= 0.5;
+                            }
+                        }
+                    });
+                }
+
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life--;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                
+                if (this.type === 'glucose') {
+                    ctx.fillStyle = '#60a5fa'; // Blue
+                    ctx.shadowColor = '#60a5fa';
+                    ctx.shadowBlur = 4;
+                } else if (this.type === 'fructose') {
+                    ctx.fillStyle = '#c084fc'; // Purple
+                    ctx.shadowColor = '#c084fc';
+                    ctx.shadowBlur = 4;
+                } else if (this.type === 'insulin') {
+                    ctx.fillStyle = '#fbbf24'; // Amber (Key)
+                    ctx.shadowColor = '#fbbf24';
+                    ctx.shadowBlur = 6;
+                } else if (this.type === 'fiber') {
+                    ctx.fillStyle = '#34d399'; // Emerald (Spongy/Holey looking)
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = '#059669';
+                    ctx.stroke();
+                } else if (this.type === 'sweetener') {
+                    ctx.fillStyle = '#7dd3fc'; // Sky blue border
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.setLineDash([1, 1]);
+                    ctx.stroke();
+                }
+
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Define organ locations (proportional coordinates)
+        let organs = {
+            stomach: { x: 0, y: 0, radius: 0, name: 'Stomach' },
+            bloodStream: { x: 0, y: 0, w: 0, h: 0, name: 'Blood Vessel' },
+            pancreas: { x: 0, y: 0, radius: 0, name: 'Pancreas' },
+            liver: { x: 0, y: 0, radius: 0, name: 'Liver' },
+            cell: { x: 0, y: 0, radius: 0, name: 'Muscles / Cells' },
+            brain: { x: 0, y: 0, radius: 0, name: 'Brain' }
+        };
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Map layout based on current dimensions
+            organs.stomach = { x: w * 0.15, y: h * 0.4, radius: w * 0.08, name: 'Stomach' };
+            organs.bloodStream = { x: w * 0.1, y: h * 0.12, w: w * 0.8, h: h * 0.12, name: 'Bloodstream' };
+            organs.pancreas = { x: w * 0.18, y: h * 0.75, radius: w * 0.07, name: 'Pancreas' };
+            organs.liver = { x: w * 0.5, y: h * 0.45, radius: w * 0.11, name: 'Liver' };
+            organs.cell = { x: w * 0.85, y: h * 0.45, radius: w * 0.1, name: 'Muscles & Cells' };
+            organs.brain = { x: w * 0.5, y: h * 0.8, radius: w * 0.08, name: 'Brain' };
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Logging utility
+        function addLog(source, text, urgency = 'normal') {
+            let colorClass = 'text-slate-300';
+            let icon = 'info';
+
+            if (urgency === 'danger') {
+                colorClass = 'text-rose-400 font-bold';
+                icon = 'warning';
+            } else if (urgency === 'warning') {
+                colorClass = 'text-amber-400';
+                icon = 'report_problem';
+            } else if (urgency === 'success') {
+                colorClass = 'text-emerald-400 font-bold';
+                icon = 'check_circle';
+            } else if (urgency === 'brain') {
+                colorClass = 'text-purple-400';
+                icon = 'psychology';
+            }
+
+            const logItem = document.createElement('div');
+            logItem.className = `flex gap-2 items-start border-b border-slate-900/60 pb-1.5 ${colorClass}`;
+            logItem.innerHTML = `
+                <span class="material-icons text-[14px] mt-0.5">${icon}</span>
+                <div>
+                    <span class="font-bold uppercase text-[10px] tracking-wider text-slate-500 mr-1">[${source}]</span>
+                    <span>${text}</span>
+                </div>
+            `;
+            logBox.appendChild(logItem);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function clearLogs() {
+            logBox.innerHTML = '<div class="text-slate-500">System cleared. Awaiting ingestion...</div>';
+        }
+
+        // Chronic exposure management
+        function changeExposure(val) {
+            state.exposureSetting = parseInt(val);
+            const label = document.getElementById('exposure-val');
+            
+            if (state.exposureSetting === 0) {
+                label.innerText = 'Low (Normal)';
+                label.className = 'text-emerald-400 font-bold';
+                state.lockHealth = 100;
+                state.visceralFat = 5;
+            } else if (state.exposureSetting === 1) {
+                label.innerText = 'Moderate (Daily Soda)';
+                label.className = 'text-amber-400 font-bold';
+                state.lockHealth = 70;
+                state.visceralFat = 25;
+            } else if (state.exposureSetting === 2) {
+                label.innerText = 'High (Saturated Sugar)';
+                label.className = 'text-rose-400 font-bold';
+                state.lockHealth = 35;
+                state.visceralFat = 55;
+            } else if (state.exposureSetting === 3) {
+                label.innerText = 'Insulin Resistant Breakdown';
+                label.className = 'text-red-500 font-extrabold animate-pulse';
+                state.lockHealth = 5;
+                state.visceralFat = 85;
+                lockAlert.classList.remove('hidden');
+            }
+            
+            addLog('SYSTEM', `Chronic Exposure Level manually set to ${label.innerText}`, 'warning');
+        }
+
+        function dismissLockAlert() {
+            lockAlert.classList.add('hidden');
+        }
+
+        // Ingestion Trigger Engine
+        function injectFood(type) {
+            state.activeInject = type;
+            state.ticksSinceInject = 0;
+
+            // Clear old non-active particles
+            state.particles = [];
+
+            // Reset dynamic displays
+            state.targetSugarLevel = 85;
+            state.targetInsulinLevel = 0;
+
+            if (type === 'apple') {
+                addLog('STOMACH', 'A fiber-dense organic apple lands. The protective fiber cellular mesh keeps sugar locked down.', 'success');
+                
+                // Spawn slow, complex particles
+                for (let i = 0; i < 25; i++) {
+                    state.particles.push(new Particle(organs.stomach.x + (Math.random() - 0.5) * 40, organs.stomach.y + (Math.random() - 0.5) * 40, 'fiber'));
+                }
+                for (let i = 0; i < 15; i++) {
+                    state.particles.push(new Particle(organs.stomach.x + (Math.random() - 0.5) * 30, organs.stomach.y + (Math.random() - 0.5) * 30, 'glucose'));
+                    state.particles.push(new Particle(organs.stomach.x + (Math.random() - 0.5) * 30, organs.stomach.y + (Math.random() - 0.5) * 30, 'fructose'));
+                }
+                
+                state.targetSugarLevel = 110; // Gentle, healthy peak
+                state.targetInsulinLevel = 25; // Gentle pancreatic nudge
+                
+                setTimeout(() => {
+                    addLog('PANCREAS', 'A gentle glucose drift detected. Releasing minor insulin levels. No stress, systems optimized.', 'success');
+                    addLog('BRAIN', 'Nutritional payload detected with mild dopamine release. Satisfaction loop fully stabilized.', 'brain');
+                }, 1000);
+
+            } else if (type === 'soda') {
+                addLog('STOMACH', 'WARNING! Sugary Soda hits. Massive tidal wave of free sucrose, devoid of any fiber mesh.', 'danger');
+                
+                // Giant splash of free particles
+                for (let i = 0; i < 60; i++) {
+                    state.particles.push(new Particle(organs.stomach.x + (Math.random() - 0.5) * 50, organs.stomach.y + (Math.random() - 0.5) * 50, 'glucose'));
+                    state.particles.push(new Particle(organs.stomach.x + (Math.random() - 0.5) * 50, organs.stomach.y + (Math.random() - 0.5) * 50, 'fructose'));
+                }
+
+                state.targetSugarLevel = 240; // Dangerously high spike
+                state.targetInsulinLevel = 90; // Overwhelming insulin flood
+                
+                setTimeout(() => {
+                    addLog('PANCREAS', 'TIDAL WAVE SENSOR OVERLOAD! Unleashing emergency insulin flood to save the blood vessels.', 'danger');
+                    addLog('LIVER', 'Fructose overload! We cannot burn this! Instantly activating fat production protocols.', 'warning');
+                    addLog('BRAIN', 'SWEET RECEPTOR BLAST! Massive dopamine flood triggered. Neural pathways urging for more soda.', 'brain');
+                }, 1000);
+
+            } else if (type === 'diet') {
+                addLog('STOMACH', 'Diet Soda arrived. Artificial zero-calorie sweeteners detected.', 'info');
+                
+                // Spawn fake sweetener particles
+                for (let i = 0; i < 30; i++) {
+                    state.particles.push(new Particle(organs.stomach.x + (Math.random() - 0.5) * 45, organs.stomach.y + (Math.random() - 0.5) * 45, 'sweetener'));
+                }
+
+                state.targetSugarLevel = 85; // No real calories
+                state.targetInsulinLevel = 5; // Minimal placeholder response
+                
+                setTimeout(() => {
+                    addLog('BRAIN', 'SWEET SENSATION DETECTED. But metabolic sensors confirm NO calories. System feels strangely hungry.', 'brain');
+                    addLog('PANCREAS', 'Minimal digestive threat. Standby mode active.', 'info');
+                }, 1000);
+            }
+        }
+
+        // Main Logic Tick
+        function updateSimulation() {
+            state.ticksSinceInject++;
+
+            // Smooth linear interpolation of metrics
+            state.sugarLevel += (state.targetSugarLevel - state.sugarLevel) * 0.03;
+            state.insulinLevel += (state.targetInsulinLevel - state.insulinLevel) * 0.03;
+
+            // Handle particle migrations through organs
+            state.particles.forEach(p => {
+                p.update(canvas.width, canvas.height);
+
+                // Migration Step 1: Stomach -> Bloodstream
+                if (p.x < organs.stomach.x + organs.stomach.radius && p.target === null && state.ticksSinceInject > 30) {
+                    if (p.type !== 'fiber') {
+                        // Fiber stays in the gut! Glucose/Fructose travel to blood
+                        p.target = { 
+                            x: organs.bloodStream.x + Math.random() * organs.bloodStream.w, 
+                            y: organs.bloodStream.y + Math.random() * organs.bloodStream.h 
+                        };
+                    }
+                }
+
+                // Migration Step 2: Bloodstream -> Sinks (Liver/Cell)
+                if (p.target && Math.hypot(p.x - p.target.x, p.y - p.target.y) < 10 && p.target.y < organs.bloodStream.y + organs.bloodStream.h + 10) {
+                    p.target = null; // Clear intermediate blood targets
+
+                    // Liver loves Fructose
+                    if (p.type === 'fructose') {
+                        p.target = { x: organs.liver.x, y: organs.liver.y };
+                    } 
+                    // Muscles/Cells take Glucose (if insulin is active & locks aren't broken)
+                    else if (p.type === 'glucose') {
+                        if (state.lockHealth > 10) {
+                            p.target = { x: organs.cell.x, y: organs.cell.y };
+                        } else {
+                            // If locks are broken, glucose gets trapped in the blood stream and doesn't get consumed
+                            p.speedX *= 0.1;
+                            p.speedY *= 0.1;
+                        }
+                    }
+                    // Sweetener goes straight out
+                    else if (p.type === 'sweetener') {
+                        p.target = { x: organs.liver.x, y: organs.liver.y };
+                    }
+                }
+            });
+
+            // Filter dead particles
+            state.particles = state.particles.filter(p => p.life > 0);
+
+            // Dynamically generate pancreatic insulin keys if sugar in blood is high
+            if (state.sugarLevel > 100 && state.particles.filter(p => p.type === 'insulin').length < 15 && Math.random() < 0.1) {
+                state.particles.push(new Particle(organs.pancreas.x, organs.pancreas.y, 'insulin'));
+                // Send insulin towards the blood-to-cell gates
+                state.particles[state.particles.length - 1].target = { x: organs.cell.x - 30, y: organs.cell.y };
+            }
+
+            // Real-time fat generation if fructose enters liver
+            let liverFructose = state.particles.filter(p => p.type === 'fructose' && Math.hypot(p.x - organs.liver.x, p.y - organs.liver.y) < 50);
+            if (liverFructose.length > 0) {
+                state.visceralFat = Math.min(100, state.visceralFat + liverFructose.length * 0.05);
+                state.liverStress = Math.min(100, state.liverStress + 0.1);
+            }
+
+            // Slowly decay liver stress and temporary metrics over time
+            if (state.ticksSinceInject > 300) {
+                state.targetSugarLevel = 85 + (state.exposureSetting * 15);
+                state.targetInsulinLevel = 0 + (state.exposureSetting * 10);
+            }
+
+            // Update DOM Displays
+            document.getElementById('blood-sugar-display').innerText = `${Math.round(state.sugarLevel)} mg/dL`;
+            const trend = document.getElementById('blood-sugar-trend');
+            if (state.sugarLevel > 180) {
+                trend.innerText = 'Toxic hyperglycemia spike!';
+                trend.className = 'text-[10px] text-red-400 font-bold';
+            } else if (state.sugarLevel > 110) {
+                trend.innerText = 'Moderately elevated sugar';
+                trend.className = 'text-[10px] text-amber-400 font-bold';
+            } else {
+                trend.innerText = 'Optimal metabolic balance';
+                trend.className = 'text-[10px] text-emerald-400';
+            }
+
+            document.getElementById('lock-health-display').innerText = `${Math.round(state.lockHealth)}% Responsive`;
+            const lockTrend = document.getElementById('lock-health-trend');
+            if (state.lockHealth < 10) {
+                lockTrend.innerText = 'locks changed: Insulin can\'t enter!';
+                lockTrend.className = 'text-[10px] text-red-500 font-bold';
+            } else if (state.lockHealth < 40) {
+                lockTrend.innerText = 'Severe insulin resistance';
+                lockTrend.className = 'text-[10px] text-rose-400';
+            } else {
+                lockTrend.innerText = 'Receptors highly responsive';
+                lockTrend.className = 'text-[10px] text-emerald-400';
+            }
+
+            // Dopamine feedback mapping
+            const dopamineDisp = document.getElementById('dopamine-display');
+            if (state.activeInject === 'soda') {
+                dopamineDisp.innerText = 'CRASHING (Lethargic)';
+                dopamineDisp.className = 'text-xl font-black text-rose-500 mt-1';
+                document.getElementById('dopamine-trend').innerText = 'Dopamine spike gone, craving more sugar';
+            } else if (state.activeInject === 'apple') {
+                dopamineDisp.innerText = 'Satiated & Calm';
+                dopamineDisp.className = 'text-xl font-black text-emerald-400 mt-1';
+                document.getElementById('dopamine-trend').innerText = 'Stable energy release loop';
+            } else {
+                dopamineDisp.innerText = 'Steady State';
+                dopamineDisp.className = 'text-xl font-black text-slate-400 mt-1';
+                document.getElementById('dopamine-trend').innerText = 'No active craving spikes';
+            }
+
+            // Update absolute HUD overlays
+            const pancreasStatusText = document.getElementById('pancreas-status-text');
+            const pancreasStatusBullet = document.getElementById('pancreas-status-bullet');
+            const pancreasBar = document.getElementById('pancreas-bar');
+            
+            pancreasBar.style.width = `${state.insulinLevel}%`;
+            if (state.insulinLevel > 70) {
+                pancreasStatusText.innerText = 'PANICKING';
+                pancreasStatusText.className = 'text-xs font-bold text-red-500 animate-pulse';
+                pancreasStatusBullet.className = 'w-2 h-2 rounded-full bg-red-500 animate-ping';
+            } else if (state.insulinLevel > 20) {
+                pancreasStatusText.innerText = 'Active Secretion';
+                pancreasStatusText.className = 'text-xs font-bold text-amber-400';
+                pancreasStatusBullet.className = 'w-2 h-2 rounded-full bg-amber-400';
+            } else {
+                pancreasStatusText.innerText = 'Optimal Standby';
+                pancreasStatusText.className = 'text-xs font-bold text-emerald-400';
+                pancreasStatusBullet.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            }
+
+            const fatBar = document.getElementById('fat-accumulation-bar');
+            document.getElementById('fat-accumulation-text').innerText = `${state.visceralFat.toFixed(1)}%`;
+            fatBar.style.width = `${state.visceralFat}%`;
+        }
+
+        // Render graphics onto Canvas
+        function drawSimulation() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background Blood Stream Pipe
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(organs.bloodStream.x, organs.bloodStream.y, organs.bloodStream.w, organs.bloodStream.h, 15);
+            ctx.fillStyle = 'rgba(153, 27, 27, 0.15)'; // Crimson/Blood vessel tint
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fill();
+            
+            // Blood Vessel Text labels
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.7)';
+            ctx.font = 'bold 9px "Inter"';
+            ctx.fillText('BLOODSTREAM HIGHWAY (GLUCOSE/FRUCTOSE TRANSPORT)', organs.bloodStream.x + 15, organs.bloodStream.y + 18);
+            ctx.restore();
+
+            // Render all organs as beautiful bio-interactive modules
+            // 1. Stomach
+            drawBioModule(organs.stomach, '#10b981', 'Gut / Stomach', 'Food Portal');
+
+            // 2. Pancreas
+            drawBioModule(organs.pancreas, '#f59e0b', 'Pancreas', 'Insulin Factory');
+
+            // 3. Liver
+            drawBioModule(organs.liver, '#ef4444', 'Liver', 'The Filter & Fat Factory');
+
+            // 4. Muscle Cells
+            drawBioModule(organs.cell, '#3b82f6', 'Cells & Muscles', 'Energy Consumers');
+
+            // 5. Brain
+            drawBioModule(organs.brain, '#a855f7', 'Nervous System (Brain)', 'Dopamine HQ');
+
+            // Draw connecting lines (highways) showing first principles flow
+            drawFlowConnection(organs.stomach, organs.bloodStream, '#10b981');
+            drawFlowConnection(organs.pancreas, organs.bloodStream, '#f59e0b');
+            drawFlowConnection(organs.bloodStream, organs.liver, '#ef4444');
+            drawFlowConnection(organs.bloodStream, organs.cell, '#3b82f6');
+            drawFlowConnection(organs.stomach, organs.brain, '#a855f7'); // Nerve signaling from gut to brain
+
+            // Draw the "Locks & Receptors" physically on the cell membranes
+            drawCellLocks();
+
+            // Draw Visceral Fat layers squeezing the organs if visceral fat is high
+            drawVisceralFatOverlay();
+
+            // Draw all active nutrient particles
+            state.particles.forEach(p => p.draw(ctx));
+        }
+
+        // Helper function for organ rendering
+        function drawBioModule(organ, color, label, sublabel) {
+            ctx.save();
+            
+            // Draw outer glowing halo if active
+            ctx.beginPath();
+            ctx.arc(organ.x, organ.y, organ.radius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.stroke();
+
+            // Write labels inside
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "Inter"';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, organ.x, organ.y - 4);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.font = '900 8px "Inter"';
+            ctx.fillText(sublabel.toUpperCase(), organ.x, organ.y + 10);
+
+            ctx.restore();
+        }
+
+        // Draw connections with arrows to show movement pathways
+        function drawFlowConnection(from, to, color) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = color + '40'; // 25% opacity
+            ctx.lineWidth = 1.5;
+            
+            // Simple center point calculation
+            let fromX = from.x || from.x + from.w/2;
+            let fromY = from.y || from.y + from.h/2;
+            let toX = to.x || to.x + to.w/2;
+            let toY = to.y || to.y + to.h/2;
+
+            // If drawing to the BloodStream highway, map to closest entry bounds
+            if (to === organs.bloodStream) {
+                toX = fromX;
+                toY = organs.bloodStream.y + organs.bloodStream.h;
+            }
+            if (from === organs.bloodStream) {
+                fromX = toX;
+                fromY = organs.bloodStream.y + organs.bloodStream.h/2;
+            }
+
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Draw insulin locks dynamically
+        function drawCellLocks() {
+            const cell = organs.cell;
+            const numLocks = 5;
+            ctx.save();
+
+            for (let i = 0; i < numLocks; i++) {
+                // Angle along left boundary of cell circle
+                const angle = Math.PI - 0.5 + (i * 0.25);
+                const lx = cell.x + Math.cos(angle) * cell.radius;
+                const ly = cell.y + Math.sin(angle) * cell.radius;
+
+                ctx.beginPath();
+                ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+                
+                if (state.lockHealth > 50) {
+                    ctx.fillStyle = '#10b981'; // Green (Responsive locks)
+                    ctx.strokeStyle = '#047857';
+                } else if (state.lockHealth > 15) {
+                    ctx.fillStyle = '#f59e0b'; // Amber (Sticky locks)
+                    ctx.strokeStyle = '#b45309';
+                } else {
+                    ctx.fillStyle = '#ef4444'; // Red (Broken/locked out)
+                    ctx.strokeStyle = '#b91c1c';
+                    
+                    // Draw little locked cross symbols
+                    ctx.moveTo(lx - 2, ly - 2);
+                    ctx.lineTo(lx + 2, ly + 2);
+                    ctx.moveTo(lx + 2, ly - 2);
+                    ctx.lineTo(lx - 2, ly + 2);
+                }
+                ctx.fill();
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Draw visceral fat visual crowding
+        function drawVisceralFatOverlay() {
+            if (state.visceralFat < 5) return;
+
+            ctx.save();
+            ctx.shadowBlur = 0;
+            
+            // Draw yellow-orange fat cells squeezing the space between organs
+            // Especially around Heart/Liver/Pancreas area
+            const scale = state.visceralFat / 100;
+            ctx.fillStyle = `rgba(245, 158, 11, ${0.15 * scale})`; // yellow-orange fat shadow
+            
+            // Large circular layers surrounding the liver
+            ctx.beginPath();
+            ctx.arc(organs.liver.x, organs.liver.y, organs.liver.radius + (25 * scale), 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(234, 179, 8, ${0.3 * scale})`;
+            ctx.lineWidth = 4 * scale;
+            ctx.stroke();
+            ctx.fill();
+
+            // Same around pancreas
+            ctx.beginPath();
+            ctx.arc(organs.pancreas.x, organs.pancreas.y, organs.pancreas.radius + (15 * scale), 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(234, 179, 8, ${0.2 * scale})`;
+            ctx.stroke();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Master Loop
+        function loop() {
+            updateSimulation();
+            drawSimulation();
+            requestAnimationFrame(loop);
+        }
+
+        // Start the engine
+        loop();
+
+        // Push some initial normal biological instructions to start
+        setTimeout(() => {
+            addLog('SYSTEM', 'Homeostatic balance maintained. Muscles consume basic baseline glucose easily.', 'success');
+        }, 800);
+    </script>
+</body>
+</html>
